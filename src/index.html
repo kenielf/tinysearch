@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Search</title>
+    <link rel="icon" id="icon" type="image/svg+xml" />
+    <script src="init.js"></script>
+    <script type="module" src="redirect.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div id="clock" aria-hidden="true"></div>
+      <p id="err" hidden>
+        Couldn't load the bang list. You need to visit this page online once.
+      </p>
+      <form action="">
+        <input
+          id="search"
+          name="q"
+          placeholder="Search, or !bang query"
+          autofocus
+          aria-label="Search"
+          aria-keyshortcuts="/"
+        />
+      </form>
+    </main>
+
+    <details>
+      <summary aria-label="Settings">⚙</summary>
+      <div id="panel">
+        <small>Saved in this browser and available offline.</small>
+        <label for="default"
+          >Default bang (used when the query has no bang)</label
+        >
+        <input
+          id="default"
+          placeholder="ddg"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <small id="warn" hidden>Unknown bang, falling back to ddg.</small>
+
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <optgroup label="Catppuccin">
+            <option value="latte">Latte</option>
+            <option value="frappe">Frappé</option>
+            <option value="macchiato">Macchiato</option>
+            <option value="mocha">Mocha</option>
+          </optgroup>
+          <option value="custom">Custom</option>
+        </select>
+        <label>Palette</label>
+        <div class="swatches" id="swatches"></div>
+
+        <label for="clock-mode">Clock</label>
+        <select id="clock-mode">
+          <option value="auto">Auto (browser format)</option>
+          <option value="24h">24-hour</option>
+          <option value="12h">12-hour</option>
+        </select>
+        <label for="clock-format"
+          >Custom format (optional, overrides the above)</label
+        >
+        <input
+          id="clock-format"
+          placeholder="e.g. HH:mm:ss or dddd, D MMM · HH:mm"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <small
+          >HH/H 24h · hh/h 12h · mm ss · A/a AM/PM · ddd/dddd day · D/DD date ·
+          MMM/MMMM month · YYYY · [text] literal</small
+        >
+
+        <label>Search engine URL for your browser</label>
+        <code id="url"></code>
+        <small
+          >The <code class="inline">d</code> param carries your default, so it
+          syncs with your browser's search-engine settings.</small
+        >
+
+        <div class="row">
+          <label class="check"
+            ><input type="checkbox" id="telemetry" /> Share anonymous usage
+            counts</label
+          >
+          <button
+            class="info-btn"
+            popovertarget="shared"
+            aria-label="What is shared"
+          >
+            ⓘ
+          </button>
+        </div>
+        <small
+          >Which bangs you use and how often, sent at most once a day. Never
+          what you search for.</small
+        >
+        <div id="shared" popover>
+          <strong>What is shared</strong>
+          <p>
+            When this is on, at most once a day, this page sends to
+            <code class="inline">telemetry.kenielf.dev</code>:
+          </p>
+          <ul>
+            <li>
+              which bangs you used and how many times (or <em>(default)</em> for
+              searches without one)
+            </li>
+            <li>when counting started</li>
+            <li>the app's name and version</li>
+          </ul>
+          <p>
+            <strong>Never sent:</strong> what you search for, your settings or
+            your palette. Like any request, the server sees your IP address.
+          </p>
+          <strong>Waiting to send</strong>
+          <p id="pending"></p>
+        </div>
+      </div>
+    </details>
+
+    <script type="module" src="home.js"></script>
+  </body>
+</html>

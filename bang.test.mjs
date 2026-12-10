@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { resolve, parse } from "./src/bang.js";
+
+const bangs = {
+  g: "https://www.google.com/search?q={{{s}}}",
+  ddg: "https://duckduckgo.com/?q={{{s}}}",
+  gh: "https://github.com/search?q={{{s}}}",
+};
+
+test("bang at start, end, any case", () => {
+  assert.equal(
+    resolve("!g foo bar", bangs),
+    "https://www.google.com/search?q=foo%20bar",
+  );
+  assert.equal(
+    resolve("foo bar !G", bangs),
+    "https://www.google.com/search?q=foo%20bar",
+  );
+});
+test("bare bang goes to homepage", () =>
+  assert.equal(resolve("!gh", bangs), "https://github.com"));
+test("no / unknown bang uses default", () => {
+  assert.equal(
+    resolve("a&b", bangs, "g"),
+    "https://www.google.com/search?q=a%26b",
+  );
+  assert.equal(
+    resolve("!nope x", bangs, "!gh"),
+    "https://github.com/search?q=!nope%20x",
+  );
+  assert.equal(resolve("x", bangs, "missing"), "https://duckduckgo.com/?q=x");
+});
+test("mid-word ! is not a bang", () =>
+  assert.equal(resolve("hi!g", bangs), "https://duckduckgo.com/?q=hi!g"));
+test("parse only reports known bangs", () => {
+  assert.deepEqual(parse("foo !GH bar", bangs), {
+    bang: "gh",
+    rest: "foo bar",
+  });
+  assert.equal(parse("!nope x", bangs), null);
+});

@@ -1,0 +1,6 @@
+src/bangs.json
+src/config.json
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars

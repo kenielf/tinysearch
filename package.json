@@ -1,0 +1,11 @@
+{
+  "name": "tinysearch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-bangs.mjs",
+    "test": "node --test",
+    "serve": "python3 -m http.server 8000 -d src",
+    "deploy": "npm run build && npx --yes wrangler@4.168.0 pages deploy src --project-name ${PROJECT_NAME:-tinysearch} --branch main --commit-dirty=true"
+  }
+}

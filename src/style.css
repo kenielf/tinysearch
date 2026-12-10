@@ -1,0 +1,256 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #666666;
+  --line: #dddddd;
+  --accent: #3b82f6;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --fg: #eeeeee;
+    --muted: #999999;
+    --line: #333333;
+    --accent: #60a5fa;
+    color-scheme: dark;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  margin: 0;
+  padding: 0 16px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+main {
+  width: 100%;
+  max-width: 36rem;
+  text-align: center;
+}
+
+#clock {
+  font-size: clamp(3rem, 12vw, 6rem);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#search {
+  padding: 0.8rem 1.1rem;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  caret-color: var(--accent);
+}
+
+#search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+details {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  text-align: left;
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--muted);
+  padding: 0.25rem;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover,
+details[open] summary {
+  color: var(--accent);
+}
+details[open] summary {
+  transform: rotate(90deg);
+}
+#panel {
+  position: absolute;
+  right: 0;
+  margin-top: 0.5rem;
+  width: min(22rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 0.25rem 1rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+label {
+  display: block;
+  margin: 1rem 0 0.25rem;
+  color: var(--muted);
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  box-sizing: border-box;
+}
+input,
+select {
+  width: 100%;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+.swatches label {
+  margin: 0;
+  font-size: 0.75rem;
+  text-align: center;
+}
+.swatches input {
+  height: 2.2rem;
+  padding: 2px;
+  cursor: pointer;
+}
+code {
+  display: block;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  word-break: break-all;
+  user-select: all;
+}
+code.inline {
+  display: inline;
+  padding: 0;
+  border: 0;
+}
+small {
+  color: var(--muted);
+}
+label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--fg);
+  margin-bottom: 0;
+}
+label.check input {
+  width: auto;
+  accent-color: var(--accent);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+.row label.check {
+  margin: 0;
+}
+.info-btn {
+  border: 0;
+  background: none;
+  padding: 0.1rem 0.3rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.info-btn:hover {
+  color: var(--accent);
+}
+#shared {
+  width: min(20rem, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  font-size: 0.9rem;
+}
+#shared ul {
+  padding-left: 1.2rem;
+  margin: 0.5rem 0;
+}
+#shared p {
+  margin: 0.5rem 0;
+}
+#shared::backdrop {
+  background: rgb(0 0 0 / 0.15);
+}
+
+/* all motion lives here, so "reduce motion" users get the same page with instant state changes */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  #clock,
+  main form {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  main form {
+    animation-delay: 0.08s;
+  }
+  #search {
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  summary {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.2s;
+  }
+  summary:hover {
+    transform: rotate(45deg);
+  }
+  details[open] #panel {
+    animation: pop 0.2s ease-out;
+    transform-origin: top right;
+  }
+  #shared:popover-open {
+    animation: pop 0.2s ease-out;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+}

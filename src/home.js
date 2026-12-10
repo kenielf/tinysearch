@@ -129,20 +129,21 @@ const home = () => {
   };
   render();
 
-  const forgetCounts = () => {
+  const forgetSearches = () => {
     try {
       localStorage.removeItem("telemetry");
     } catch {}
   };
-  $("telemetry").checked = !!s.telemetry;
+  $("telemetry").checked = !!s.shareSearches;
   $("telemetry").onchange = () => {
-    s.telemetry = $("telemetry").checked;
+    s.shareSearches = $("telemetry").checked;
     save();
-    if (!s.telemetry) forgetCounts();
+    if (!s.shareSearches) forgetSearches();
   };
+  if (!s.shareSearches) forgetSearches(); // also clears counts from before opt-in covered times
 
-  // NOTE: Faro events, at most once a day; counts are kept until a send succeeds
-  // shortcut: a redirect in another tab during the send is lost when counts reset;
+  // NOTE: Faro events, at most once a day; searches are kept until a send succeeds
+  // shortcut: a redirect in another tab during the send is lost when the list resets;
   // fine for rough usage numbers.
   async function flush() {
     let t = null;
@@ -150,9 +151,9 @@ const home = () => {
       t = JSON.parse(localStorage.getItem("telemetry"));
     } catch {}
     if (
-      !s.telemetry ||
+      !s.shareSearches ||
       !t ||
-      !Object.keys(t.counts).length ||
+      !t.events?.length ||
       Date.now() - (t.sent || 0) < 864e5
     )
       return;
@@ -160,7 +161,6 @@ const home = () => {
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => ({}));
     if (!faroApiKey) return;
-    const timestamp = new Date().toISOString();
     const r = await fetch("https://telemetry.kenielf.dev/collect", {
       method: "POST",
       headers: {
@@ -169,11 +169,11 @@ const home = () => {
       },
       body: JSON.stringify({
         meta: { app: { name: "tinysearch", version: "1" } },
-        events: Object.entries(t.counts).map(([bang, n]) => ({
-          name: "redirects",
+        events: t.events.map(({ bang, at }) => ({
+          name: "redirect",
           domain: "tinysearch",
-          timestamp,
-          attributes: { bang, count: String(n), since: t.since },
+          timestamp: at,
+          attributes: { bang, searchTime: at },
         })),
       }),
     }).catch(() => null);
@@ -182,9 +182,9 @@ const home = () => {
         localStorage.setItem(
           "telemetry",
           JSON.stringify({
-            since: timestamp,
             sent: Date.now(),
-            counts: {},
+            events: [],
+            last: t.events,
           }),
         );
       } catch {}
@@ -197,12 +197,17 @@ const home = () => {
     try {
       t = JSON.parse(localStorage.getItem("telemetry"));
     } catch {}
-    const entries = Object.entries(t?.counts ?? {}).sort((a, b) => b[1] - a[1]);
-    $("pending").textContent = !s.telemetry
-      ? "Nothing: sharing is off."
-      : entries.length
-        ? entries.map(([bang, n]) => `${bang} ×${n}`).join(", ")
-        : "Nothing yet.";
+    const list = (events) =>
+      (events ?? [])
+        .map(({ bang, at }) => `${new Date(at).toLocaleString()}  ${bang}`)
+        .reverse()
+        .join("\n");
+    $("pending").textContent = s.shareSearches
+      ? list(t?.events) || "Nothing yet."
+      : "Nothing: sharing is off.";
+    $("previous").textContent = t?.last
+      ? `Sent ${new Date(t.sent).toLocaleString()}\n${list(t.last)}`
+      : "Nothing recorded.";
   };
 
   const tick = () => {

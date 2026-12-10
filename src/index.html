@@ -87,8 +87,7 @@
 
         <div class="row">
           <label class="check"
-            ><input type="checkbox" id="telemetry" /> Share anonymous usage
-            counts</label
+            ><input type="checkbox" id="telemetry" /> Share which bangs I use</label
           >
           <button
             class="info-btn"
@@ -99,8 +98,8 @@
           </button>
         </div>
         <small
-          >Which bangs you use and how often, sent at most once a day. Never
-          what you search for.</small
+          >Which bangs you use and when, sent at most once a day. Never what
+          you search for.</small
         >
         <div id="shared" popover>
           <strong>What is shared</strong>
@@ -110,10 +109,10 @@
           </p>
           <ul>
             <li>
-              which bangs you used and how many times (or <em>(default)</em> for
-              searches without one)
+              the bang used in each search (or <em>(default)</em> for searches
+              without one, <em>(error)</em> for failed ones)
             </li>
-            <li>when counting started</li>
+            <li>the exact time of each search</li>
             <li>the app's name and version</li>
           </ul>
           <p>
@@ -122,6 +121,8 @@
           </p>
           <strong>Waiting to send</strong>
           <p id="pending"></p>
+          <strong>Previously sent</strong>
+          <p id="previous"></p>
         </div>
       </div>
     </details>

@@ -203,6 +203,12 @@ label.check input {
 #shared p {
   margin: 0.5rem 0;
 }
+#pending,
+#previous {
+  max-height: 8rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
 #shared::backdrop {
   background: rgb(0 0 0 / 0.15);
 }

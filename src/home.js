@@ -219,6 +219,12 @@ const home = () => {
     } catch {}
   }
   if (!new URLSearchParams(location.search).has("q")) flush();
+  fetch("config.json")
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
+    .then(
+      ({ version }) => ($("version").textContent = `build ${version ?? "dev"}`),
+    );
 
   $("shared").ontoggle = (e) => {
     if (e.newState !== "open") return;

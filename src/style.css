@@ -209,6 +209,14 @@ label.check input {
   overflow-y: auto;
   white-space: pre-wrap;
 }
+#version {
+  display: block;
+  margin-top: 1rem;
+  opacity: 0.6;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  text-align: right;
+}
 #shared::backdrop {
   background: rgb(0 0 0 / 0.15);
 }

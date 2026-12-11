@@ -87,7 +87,8 @@
 
         <div class="row">
           <label class="check"
-            ><input type="checkbox" id="telemetry" /> Share which bangs I use</label
+            ><input type="checkbox" id="telemetry" /> Share which bangs I
+            use</label
           >
           <button
             class="info-btn"
@@ -98,13 +99,13 @@
           </button>
         </div>
         <small
-          >Which bangs you use and when, sent at most once a day. Never what
-          you search for.</small
+          >Which bangs you use and when, sent at most every three hours. Never
+          what you search for.</small
         >
         <div id="shared" popover>
           <strong>What is shared</strong>
           <p>
-            When this is on, at most once a day, this page sends to
+            When this is on, at most every three hours, this page sends to
             <code class="inline">telemetry.kenielf.dev</code>:
           </p>
           <ul>
@@ -113,6 +114,10 @@
               without one, <em>(error)</em> for failed ones)
             </li>
             <li>the exact time of each search</li>
+            <li>
+              if more than 1000 searches pile up between sends, only how many
+              older ones were left out
+            </li>
             <li>the app's name and version</li>
           </ul>
           <p>

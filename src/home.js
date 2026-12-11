@@ -142,7 +142,7 @@ const home = () => {
   };
   if (!s.shareSearches) forgetSearches(); // also clears counts from before opt-in covered times
 
-  // NOTE: Faro events, at most once a day; searches are kept until a send succeeds
+  // NOTE: Faro events, at most every three hours; searches are kept until a send succeeds
   // shortcut: a redirect in another tab during the send is lost when the list resets;
   // fine for rough usage numbers.
   async function flush() {
@@ -154,7 +154,7 @@ const home = () => {
       !s.shareSearches ||
       !t ||
       !t.events?.length ||
-      Date.now() - (t.sent || 0) < 864e5
+      Date.now() - (t.sent || 0) < 108e5
     )
       return;
     const { faroApiKey } = await fetch("config.json")
@@ -168,26 +168,55 @@ const home = () => {
         "X-API-Key": faroApiKey,
       },
       body: JSON.stringify({
-        meta: { app: { name: "tinysearch", version: "1" } },
-        events: t.events.map(({ bang, at }) => ({
-          name: "redirect",
-          domain: "tinysearch",
-          timestamp: at,
-          attributes: { bang, searchTime: at },
-        })),
+        meta: { app: { name: "tinysearch", version: "2" } },
+        events: [
+          ...t.events.map(({ bang, at }) => ({
+            name: "redirect",
+            domain: "tinysearch",
+            timestamp: at,
+            attributes: { bang, searchTime: at },
+          })),
+          ...(t.dropped
+            ? [
+                {
+                  name: "redirects_dropped",
+                  domain: "tinysearch",
+                  timestamp: new Date().toISOString(),
+                  attributes: { count: String(t.dropped) },
+                },
+              ]
+            : []),
+        ],
       }),
     }).catch(() => null);
-    if (r?.ok)
-      try {
-        localStorage.setItem(
-          "telemetry",
-          JSON.stringify({
-            sent: Date.now(),
-            events: [],
-            last: t.events,
-          }),
-        );
-      } catch {}
+    if (!r?.ok) return;
+    // history of sends, newest first, capped at 1000 searches in total;
+    // older searches fall off and are only counted in `forgotten`
+    const history = [
+      { sent: Date.now(), events: t.events, dropped: t.dropped || 0 },
+      ...(t.history ?? []),
+    ];
+    let forgotten = t.forgotten || 0;
+    let room = 1000;
+    for (let i = 0; i < history.length; i++) {
+      const h = history[i];
+      if (h.events.length > room) {
+        const cut = h.events.length - room;
+        h.events = h.events.slice(cut); // keep the newest of that send
+        h.dropped += cut;
+      }
+      room -= h.events.length;
+      if (!h.events.length && i > 0) {
+        forgotten += h.dropped;
+        history.splice(i--, 1);
+      }
+    }
+    try {
+      localStorage.setItem(
+        "telemetry",
+        JSON.stringify({ sent: Date.now(), events: [], history, forgotten }),
+      );
+    } catch {}
   }
   if (!new URLSearchParams(location.search).has("q")) flush();
 
@@ -197,17 +226,26 @@ const home = () => {
     try {
       t = JSON.parse(localStorage.getItem("telemetry"));
     } catch {}
-    const list = (events) =>
-      (events ?? [])
-        .map(({ bang, at }) => `${new Date(at).toLocaleString()}  ${bang}`)
-        .reverse()
-        .join("\n");
+    const list = (events, dropped) =>
+      [
+        ...(events ?? [])
+          .map(({ bang, at }) => `${new Date(at).toLocaleString()}  ${bang}`)
+          .reverse(),
+        ...(dropped ? [`+ ${dropped} older searches (count only)`] : []),
+      ].join("\n");
     $("pending").textContent = s.shareSearches
-      ? list(t?.events) || "Nothing yet."
+      ? list(t?.events, t?.dropped) || "Nothing yet."
       : "Nothing: sharing is off.";
-    $("previous").textContent = t?.last
-      ? `Sent ${new Date(t.sent).toLocaleString()}\n${list(t.last)}`
-      : "Nothing recorded.";
+    $("previous").textContent =
+      [
+        ...(t?.history ?? []).map(
+          (h) =>
+            `Sent ${new Date(h.sent).toLocaleString()}\n${list(h.events, h.dropped)}`,
+        ),
+        ...(t?.forgotten
+          ? [`+ ${t.forgotten} earlier sent searches no longer kept`]
+          : []),
+      ].join("\n\n") || "Nothing recorded.";
   };
 
   const tick = () => {

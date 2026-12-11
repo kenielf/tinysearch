@@ -15,8 +15,12 @@ if (p.has("q")) {
         ...JSON.parse(localStorage.getItem("telemetry")),
       };
       t.events.push({ bang: key, at: new Date().toISOString() });
-      // shortcut: keeps the newest 1000, raise if a day's searches ever exceed that
-      t.events = t.events.slice(-1000);
+      // keep the newest 1000; count what falls off so the report says so
+      const over = t.events.length - 1000;
+      if (over > 0) {
+        t.dropped = (t.dropped || 0) + over;
+        t.events = t.events.slice(over);
+      }
       localStorage.setItem("telemetry", JSON.stringify(t));
     } catch {}
   };

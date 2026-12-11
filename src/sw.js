@@ -1,4 +1,4 @@
-const CACHE = "tinysearch-v2"; // bump to push a new version to everyone immediately
+const CACHE = "tinysearch-v3"; // bump to push a new version to everyone immediately
 const FILES = [
   "./",
   "index.html",

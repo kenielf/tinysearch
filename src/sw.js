@@ -1,4 +1,7 @@
-const CACHE = "tinysearch-v3"; // bump to push a new version to everyone immediately
+try {
+  importScripts("version.js"); // written by the build: the git commit
+} catch {}
+const CACHE = `tinysearch-${self.VERSION ?? "dev"}`;
 const FILES = [
   "./",
   "index.html",

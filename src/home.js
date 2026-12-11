@@ -157,7 +157,7 @@ const home = () => {
       Date.now() - (t.sent || 0) < 108e5
     )
       return;
-    const { faroApiKey } = await fetch("config.json")
+    const { faroApiKey, version } = await fetch("config.json")
       .then((r) => (r.ok ? r.json() : {}))
       .catch(() => ({}));
     if (!faroApiKey) return;
@@ -168,7 +168,7 @@ const home = () => {
         "X-API-Key": faroApiKey,
       },
       body: JSON.stringify({
-        meta: { app: { name: "tinysearch", version: "2" } },
+        meta: { app: { name: "tinysearch", version } },
         events: [
           ...t.events.map(({ bang, at }) => ({
             name: "redirect",

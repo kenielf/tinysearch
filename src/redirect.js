@@ -1,5 +1,6 @@
 import { resolve, parse } from "./bang.js";
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }); // version.js must never come from the HTTP cache
 const p = new URLSearchParams(location.search);
 if (p.has("q")) {
   let s = {};

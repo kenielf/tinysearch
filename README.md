@@ -44,4 +44,3 @@ First, create an R2 bucket for the OpenTofu state and a GitHub environment named
 | `DOMAIN`, `ZONE_ID` | optional custom domain and its zone ID |
 | `PROJECT_NAME` | optional, defaults to `tinysearch` |
 
-To push an update to all visitors immediately, bump `CACHE` in `src/sw.js`.

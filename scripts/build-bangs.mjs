@@ -15,13 +15,23 @@ await (
 ).writeFile(new URL("../src/bangs.json", import.meta.url), JSON.stringify(out));
 console.log(`bangs.json: ${Object.keys(out).length} bangs`);
 
-// Optional FARO key for telemetry
-if (process.env.FARO_API_KEY) {
-  await (
-    await import("node:fs/promises")
-  ).writeFile(
-    new URL("../src/config.json", import.meta.url),
-    JSON.stringify({ faroApiKey: process.env.FARO_API_KEY }),
-  );
-  console.log("config.json: written");
-}
+// Version = git commit, so every deploy busts the service worker cache on its own
+let version = process.env.GITHUB_SHA?.slice(0, 7);
+try {
+  version ??= (await import("node:child_process"))
+    .execSync("git rev-parse --short HEAD")
+    .toString()
+    .trim();
+} catch {}
+version ??= "dev";
+const { writeFile } = await import("node:fs/promises");
+await writeFile(
+  new URL("../src/version.js", import.meta.url),
+  `self.VERSION = ${JSON.stringify(version)};\n`,
+);
+// faroApiKey is optional and enables telemetry
+await writeFile(
+  new URL("../src/config.json", import.meta.url),
+  JSON.stringify({ version, faroApiKey: process.env.FARO_API_KEY }),
+);
+console.log(`version: ${version}`);

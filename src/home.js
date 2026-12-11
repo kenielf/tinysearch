@@ -290,6 +290,12 @@ const home = () => {
       $("search").select();
     }
   });
+
+  // instead of `autofocus`, which makes Firefox lay out before the CSS arrives
+  // (unstyled flash on a cold load); `load` waits for the stylesheet
+  const focus = () => $("search").focus();
+  if (document.readyState === "complete") focus();
+  else addEventListener("load", focus, { once: true });
 };
 if (!document.documentElement.hidden) home();
 else addEventListener("tinysearch:home", home, { once: true });

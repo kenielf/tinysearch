@@ -27,10 +27,12 @@ if (p.has("q")) {
   };
   try {
     const bangs = await fetch("bangs.json").then((r) => r.json());
-    record(parse(p.get("q"), bangs)?.bang ?? "(default)");
-    location.replace(
-      resolve(p.get("q"), bangs, p.get("d") || s.default || "ddg"),
-    );
+    const def = (p.get("d") || s.default || "ddg")
+      .replace(/^!/, "")
+      .toLowerCase();
+    // the bang actually used, same fallback as resolve(): unknown default -> ddg
+    record(parse(p.get("q"), bangs)?.bang ?? (def in bangs ? def : "ddg"));
+    location.replace(resolve(p.get("q"), bangs, def));
   } catch {
     record("(error)");
     document.documentElement.hidden = false;

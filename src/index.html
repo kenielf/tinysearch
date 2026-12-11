@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Search</title>
+    <!-- stylesheet first: it must be requested before anything can force a layout -->
+    <link rel="stylesheet" href="style.css" />
     <link rel="icon" id="icon" type="image/svg+xml" />
     <script src="init.js"></script>
     <script type="module" src="redirect.js"></script>
-    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main>
@@ -20,7 +21,6 @@
           id="search"
           name="q"
           placeholder="Search, or !bang query"
-          autofocus
           aria-label="Search"
           aria-keyshortcuts="/"
         />
@@ -110,7 +110,7 @@
           </p>
           <ul>
             <li>
-              the bang used in each search (or <em>(default)</em> for searches
+              the bang used in each search (your default bang for searches
               without one, <em>(error)</em> for failed ones)
             </li>
             <li>the exact time of each search</li>

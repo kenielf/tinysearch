@@ -232,10 +232,11 @@ const home = () => {
     try {
       t = JSON.parse(localStorage.getItem("telemetry"));
     } catch {}
+    const when = (t) => formatTime(new Date(t), "YYYY-MM-DDTHH:mm:ss");
     const list = (events, dropped) =>
       [
         ...(events ?? [])
-          .map(({ bang, at }) => `${new Date(at).toLocaleString()}  ${bang}`)
+          .map(({ bang, at }) => `${when(at)}  ${bang}`)
           .reverse(),
         ...(dropped ? [`+ ${dropped} older searches (count only)`] : []),
       ].join("\n");
@@ -246,7 +247,7 @@ const home = () => {
       [
         ...(t?.history ?? []).map(
           (h) =>
-            `Sent ${new Date(h.sent).toLocaleString()}\n${list(h.events, h.dropped)}`,
+            `Sent ${when(h.sent)}\n${list(h.events, h.dropped)}`,
         ),
         ...(t?.forgotten
           ? [`+ ${t.forgotten} earlier sent searches no longer kept`]

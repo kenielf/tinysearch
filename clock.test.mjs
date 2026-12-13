@@ -14,6 +14,7 @@ test("24h and 12h", () => {
 });
 test("dates and names", () => {
   assert.equal(formatTime(d, "YYYY/DD"), "2026/09");
+  assert.equal(formatTime(d, "YYYY-MM-DDTHH:mm:ss"), "2026-12-09T07:05:03");
   assert.equal(formatTime(d, "ddd D MMM", "en-US"), "Wed 9 Dec");
   assert.equal(formatTime(d, "dddd, D MMMM", "en-US"), "Wednesday, 9 December");
 });

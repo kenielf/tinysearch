@@ -7,6 +7,7 @@ export function formatTime(d, fmt, locale) {
     YYYY: d.getFullYear(),
     MMMM: name({ month: "long" }),
     MMM: name({ month: "short" }),
+    MM: pad(d.getMonth() + 1),
     DD: pad(d.getDate()),
     D: d.getDate(),
     dddd: name({ weekday: "long" }),
@@ -21,7 +22,7 @@ export function formatTime(d, fmt, locale) {
     a: h < 12 ? "am" : "pm",
   };
   return fmt.replace(
-    /\[([^\]]*)]|YYYY|MMMM|MMM|DD|D|dddd|ddd|HH|H|hh|h|mm|ss|A|a/g,
+    /\[([^\]]*)]|YYYY|MMMM|MMM|MM|DD|D|dddd|ddd|HH|H|hh|h|mm|ss|A|a/g,
     (m, lit) => lit ?? t[m],
   );
 }

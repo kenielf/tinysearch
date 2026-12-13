@@ -15,15 +15,18 @@ await (
 ).writeFile(new URL("../src/bangs.json", import.meta.url), JSON.stringify(out));
 console.log(`bangs.json: ${Object.keys(out).length} bangs`);
 
-// Version = git commit, so every deploy busts the service worker cache on its own
-let version = process.env.GITHUB_SHA?.slice(0, 7);
-try {
-  version ??= (await import("node:child_process"))
-    .execSync("git rev-parse --short HEAD")
-    .toString()
-    .trim();
-} catch {}
-version ??= "dev";
+// Version = commit day + git commit, so every deploy busts the service worker cache
+// on its own and versions sort by date (e.g. 2026-12-13.0b4e0f9)
+const { execSync } = await import("node:child_process");
+const git = (args) => {
+  try {
+    return execSync(`git ${args}`).toString().trim();
+  } catch {}
+};
+const sha =
+  process.env.GITHUB_SHA?.slice(0, 7) ?? git("rev-parse --short HEAD");
+const day = git("log -1 --format=%cs") ?? new Date().toISOString().slice(0, 10);
+const version = sha ? `${day}.${sha}` : "dev";
 const { writeFile } = await import("node:fs/promises");
 await writeFile(
   new URL("../src/version.js", import.meta.url),

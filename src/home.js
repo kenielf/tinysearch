@@ -145,7 +145,8 @@ const home = () => {
   // NOTE: Faro events, at most every three hours; searches are kept until a send succeeds
   // shortcut: a redirect in another tab during the send is lost when the list resets;
   // fine for rough usage numbers.
-  async function flush() {
+  const SYNC_GAP = 3e5; // Five minutes
+  async function flush(gap = 108e5) {
     let t = null;
     try {
       t = JSON.parse(localStorage.getItem("telemetry"));
@@ -154,7 +155,7 @@ const home = () => {
       !s.shareSearches ||
       !t ||
       !t.events?.length ||
-      Date.now() - (t.sent || 0) < 108e5
+      Date.now() - (t.sent || 0) < gap
     )
       return;
     const { faroApiKey, version } = await fetch("config.json")
@@ -226,8 +227,7 @@ const home = () => {
       ({ version }) => ($("version").textContent = `build ${version ?? "dev"}`),
     );
 
-  $("shared").ontoggle = (e) => {
-    if (e.newState !== "open") return;
+  const renderShared = () => {
     let t = null;
     try {
       t = JSON.parse(localStorage.getItem("telemetry"));
@@ -253,6 +253,16 @@ const home = () => {
           ? [`+ ${t.forgotten} earlier sent searches no longer kept`]
           : []),
       ].join("\n\n") || "Nothing recorded.";
+    // shortcut: the wait doesn't count down while open; reopening refreshes it
+    const wait = Math.ceil((SYNC_GAP - Date.now() + (t?.sent || 0)) / 6e4);
+    $("sync").disabled = !s.shareSearches || !t?.events?.length || wait > 0;
+    $("sync").textContent = wait > 0 ? `Send now (in ${wait} min)` : "Send now";
+  };
+  $("shared").ontoggle = (e) => e.newState === "open" && renderShared();
+  $("sync").onclick = async () => {
+    $("sync").disabled = true;
+    await flush(SYNC_GAP);
+    renderShared();
   };
 
   const tick = () => {

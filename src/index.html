@@ -105,7 +105,8 @@
         <div id="shared" popover>
           <strong>What is shared</strong>
           <p>
-            When this is on, at most every three hours, this page sends to
+            When this is on, at most every three hours (or when you press
+            <em>Send now</em>), this page sends to
             <code class="inline">telemetry.kenielf.dev</code>:
           </p>
           <ul>
@@ -126,6 +127,7 @@
           </p>
           <strong>Waiting to send</strong>
           <p id="pending"></p>
+          <button id="sync" type="button">Send now</button>
           <strong>Previously sent</strong>
           <p id="previous"></p>
         </div>

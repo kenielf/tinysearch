@@ -118,6 +118,9 @@ input,
 select {
   width: 100%;
 }
+button:disabled {
+  opacity: 0.5;
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;

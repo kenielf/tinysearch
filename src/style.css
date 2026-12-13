@@ -206,6 +206,9 @@ label.check input {
 #shared p {
   margin: 0.5rem 0;
 }
+#shared .row {
+  margin-top: 0;
+}
 #pending,
 #previous {
   max-height: 8rem;

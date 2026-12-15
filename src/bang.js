@@ -37,3 +37,17 @@ export function find(q, bangs, names, max = 50) {
     .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].length - b[0].length)
     .slice(0, max);
 }
+
+// NOTE: the "!word" right before the caret, if one is being typed
+export const typedBang = (q, at) =>
+  q.slice(0, at).match(/(?:^|\s)!(\S*)$/)?.[1];
+
+// NOTE: !t replaces the bang being typed, else the query's bang, else goes in front
+export function withBang(q, at, t) {
+  const w = typedBang(q, at);
+  if (w != null)
+    return q.slice(0, at - w.length) + t + " " + q.slice(at).trimStart();
+  return /(?:^|\s)!\S/.test(q)
+    ? q.replace(/(^|\s)!\S+/, (_, pre) => `${pre}!${t}`)
+    : `!${t} ${q}`;
+}

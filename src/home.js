@@ -1,5 +1,5 @@
 import { formatTime, CLOCK_PRESETS } from "./clock.js";
-import { find } from "./bang.js";
+import { find, parse, typedBang, withBang } from "./bang.js";
 const home = () => {
   const $ = (id) => document.getElementById(id);
 
@@ -270,21 +270,9 @@ const home = () => {
     renderShared();
   };
 
-  // NOTE: the "!word" right before the caret, if one is being typed
-  const typedBang = () =>
-    $("search")
-      .value.slice(0, $("search").selectionStart)
-      .match(/(?:^|\s)!(\S*)$/);
   const pickBang = (t) => {
-    const q = $("search"),
-      at = q.selectionStart,
-      m = typedBang();
-    q.value = m
-      ? q.value.slice(0, at - m[1].length) +
-        t +
-        " " +
-        q.value.slice(at).trimStart()
-      : `!${t} ${q.value}`;
+    const q = $("search");
+    q.value = withBang(q.value, q.selectionStart, t);
     $("bangs").hidePopover();
     $("suggest").replaceChildren();
     q.focus();
@@ -319,12 +307,19 @@ const home = () => {
     $("bang-filter").focus();
     renderBangs();
   };
+  // NOTE: matches for the bang being typed, else the one row the query will use
   $("search").oninput = async () => {
-    const [known, names] = typedBang()?.[1] ? await loadFinder() : [];
+    const [known, names] = $("search").value.includes("!")
+      ? await loadFinder()
+      : [];
     // NOTE: read again: the box may have changed while the list loaded
-    const q = typedBang()?.[1];
+    const v = $("search").value;
+    const typing = typedBang(v, $("search").selectionStart);
+    const word = typing || (known && parse(v, known)?.bang);
     $("suggest").replaceChildren(
-      ...(known && q ? bangRows(find(q, known, names, 8)) : []),
+      ...(known && word
+        ? bangRows(find(word, known, names, typing ? 8 : 1))
+        : []),
     );
   };
 

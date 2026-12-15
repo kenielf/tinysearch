@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolve, parse, find } from "./src/bang.js";
+import { resolve, parse, find, typedBang, withBang } from "./src/bang.js";
 
 const bangs = {
   g: "https://www.google.com/search?q={{{s}}}",
@@ -61,4 +61,16 @@ test("find labels and matches bang names", () => {
   ]);
   assert.deepEqual(find("!g", b, names)[0], ["g", "www.google.com"]);
   assert.deepEqual(find("gh", b, null), [["gh", "github.com"]]);
+});
+test("typedBang only sees the bang right before the caret", () => {
+  assert.equal(typedBang("cats !gen", 9), "gen");
+  assert.equal(typedBang("!", 1), "");
+  assert.equal(typedBang("!g cats", 7), undefined);
+});
+test("withBang swaps the typed bang, else the query's, else prepends", () => {
+  assert.equal(withBang("!gen linux", 4, "gentoo"), "!gentoo linux");
+  assert.equal(withBang("!", 1, "gi"), "!gi ");
+  assert.equal(withBang("!g cats", 7, "gi"), "!gi cats");
+  assert.equal(withBang("!g cats", 7, "g"), "!g cats");
+  assert.equal(withBang("cats", 4, "gi"), "!gi cats");
 });

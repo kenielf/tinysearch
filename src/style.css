@@ -233,7 +233,8 @@ label.check input {
   overflow-y: auto;
   margin-top: 0.5rem;
 }
-#bang-list button {
+#bang-list button,
+#suggest button {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -242,14 +243,35 @@ label.check input {
   text-align: left;
   cursor: pointer;
 }
-#bang-list button:hover {
+#bang-list button:hover,
+#suggest button:hover {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
-#bang-list span + span {
+#bang-list span + span,
+#suggest span + span {
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+main form {
+  position: relative;
+}
+/* overlays the page so the centered clock and search box don't jump */
+#suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+#suggest:empty {
+  display: none;
 }
 #version {
   display: block;

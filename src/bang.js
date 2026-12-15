@@ -18,13 +18,24 @@ export function resolve(q, bangs, def = "ddg") {
   );
 }
 
-// Bangs whose trigger or site matches q, as [trigger, host]: exact trigger first, then prefixes.
-export function find(q, bangs, max = 50) {
+// Bangs whose trigger, name or site matches q, as [trigger, "Name · host"]:
+// exact trigger first, then prefixes. names ({ trigger: name }) is optional.
+export function find(q, bangs, names, max = 50) {
   q = q.trim().replace(/^!/, "").toLowerCase();
   const rank = (t) => (t === q ? 0 : t.startsWith(q) ? 1 : 2);
   return Object.entries(bangs)
-    .map(([t, u]) => [t, u.split("/")[2]])
-    .filter(([t, host]) => t.includes(q) || host.includes(q))
+    .map(([t, u]) => {
+      const host = u.split("/")[2];
+      const name = names?.[t]?.toLowerCase() ?? "";
+      // some names are just the site's URL or domain
+      return [
+        t,
+        !name || name.includes(host) || host.includes(name)
+          ? host
+          : `${names[t]} · ${host}`,
+      ];
+    })
+    .filter(([t, label]) => t.includes(q) || label.toLowerCase().includes(q))
     .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].length - b[0].length)
     .slice(0, max);
 }

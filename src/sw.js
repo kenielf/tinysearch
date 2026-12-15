@@ -12,6 +12,7 @@ const FILES = [
   "bang.js",
   "clock.js",
   "bangs.json",
+  "bang-names.json",
 ];
 
 self.addEventListener("install", (e) =>

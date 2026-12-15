@@ -4,15 +4,24 @@ const src = await fetch("https://duckduckgo.com/bang.js").then((r) => {
   return r.json();
 });
 const out = {};
+const names = {}; // separate file: only the home page's bang finder needs them
 // some templates are DDG-relative ("/?q=..."), so resolve against duckduckgo.com
-for (const b of src)
+for (const b of src) {
   out[b.t.toLowerCase()] ??= new URL(
     b.u,
     "https://duckduckgo.com",
   ).href.replaceAll("%7B%7B%7Bs%7D%7D%7D", "{{{s}}}");
-await (
-  await import("node:fs/promises")
-).writeFile(new URL("../src/bangs.json", import.meta.url), JSON.stringify(out));
+  names[b.t.toLowerCase()] ??= b.s;
+}
+const fs = await import("node:fs/promises");
+await fs.writeFile(
+  new URL("../src/bangs.json", import.meta.url),
+  JSON.stringify(out),
+);
+await fs.writeFile(
+  new URL("../src/bang-names.json", import.meta.url),
+  JSON.stringify(names),
+);
 console.log(`bangs.json: ${Object.keys(out).length} bangs`);
 
 // Version = commit day + git commit, so every deploy busts the service worker cache

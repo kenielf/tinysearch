@@ -111,17 +111,21 @@ const home = () => {
   fillSwatches();
   matchMedia("(prefers-color-scheme: dark)").onchange = fillSwatches;
 
-  let bangs = null; // NOTE: the 900 KB list is only loaded when a custom default or the finder needs it
-  const loadBangs = () =>
-    (bangs ??= fetch("bangs.json")
+  // NOTE: the bang list (900 KB) and its names are only loaded when needed
+  const loaded = {};
+  const load = (file) =>
+    (loaded[file] ??= fetch(file)
       .then((r) => r.json())
       .catch(() => null));
+  // names only label the finder's rows, so the finder works without them
+  const loadFinder = () =>
+    Promise.all([load("bangs.json"), load("bang-names.json")]);
   async function render() {
     const d = s.default || "ddg";
     $("url").textContent =
       `${location.origin}${location.pathname}?q=%s&d=${encodeURIComponent(d)}`;
     if (d === "ddg") return void ($("warn").hidden = true);
-    const known = await loadBangs();
+    const known = await load("bangs.json");
     $("warn").hidden = !known || d in known;
   }
   $("default").value = s.default;
@@ -268,26 +272,45 @@ const home = () => {
     renderShared();
   };
 
-  // bang finder: picking a result starts a "!bang " query in the search box
+  // the "!word" just before the caret in the search box, if one is being typed
+  const typedBang = () =>
+    $("search")
+      .value.slice(0, $("search").selectionStart)
+      .match(/(?:^|\s)!(\S*)$/);
+  // swaps the bang being typed for "!t ", or puts "!t " in front of the query
+  const pickBang = (t) => {
+    const q = $("search"),
+      at = q.selectionStart,
+      m = typedBang();
+    q.value = m
+      ? q.value.slice(0, at - m[1].length) +
+        t +
+        " " +
+        q.value.slice(at).trimStart()
+      : `!${t} ${q.value}`;
+    $("bangs").hidePopover();
+    $("suggest").replaceChildren();
+    q.focus();
+  };
+  const span = (text) =>
+    Object.assign(document.createElement("span"), { textContent: text });
+  const bangRows = (hits) =>
+    hits.map(([t, host]) => {
+      const b = Object.assign(document.createElement("button"), {
+        type: "button",
+        onclick: () => pickBang(t),
+      });
+      b.append(span("!" + t), " ", span(host));
+      return b;
+    });
+
+  // bang finder (the ! button)
   const renderBangs = async () => {
-    const known = await loadBangs();
+    const [known, names] = await loadFinder();
     if (!known)
       return void ($("bang-list").textContent = "Couldn't load the bang list.");
-    const span = (text) =>
-      Object.assign(document.createElement("span"), { textContent: text });
     $("bang-list").replaceChildren(
-      ...find($("bang-filter").value, known).map(([t, host]) => {
-        const b = Object.assign(document.createElement("button"), {
-          type: "button",
-          onclick: () => {
-            $("search").value = `!${t} `;
-            $("bangs").hidePopover();
-            $("search").focus();
-          },
-        });
-        b.append(span("!" + t), " ", span(host));
-        return b;
-      }),
+      ...bangRows(find($("bang-filter").value, known, names)),
     );
   };
   $("bang-filter").oninput = renderBangs;
@@ -299,6 +322,14 @@ const home = () => {
     if (e.newState !== "open") return;
     $("bang-filter").focus();
     renderBangs();
+  };
+  // suggestions under the search box while a bang is typed: an exact match comes first
+  $("search").oninput = async () => {
+    const [known, names] = typedBang()?.[1] ? await loadFinder() : [];
+    const q = typedBang()?.[1]; // read again: the box may have changed while the list loaded
+    $("suggest").replaceChildren(
+      ...(known && q ? bangRows(find(q, known, names, 8)) : []),
+    );
   };
 
   const tick = () => {
@@ -329,7 +360,10 @@ const home = () => {
     if (!cog.contains(e.target)) cog.open = false;
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") cog.open = false;
+    if (e.key === "Escape") {
+      cog.open = false;
+      $("suggest").replaceChildren();
+    }
     if (e.key === "/" && !e.target.matches("input, select, textarea")) {
       e.preventDefault();
       cog.open = false;

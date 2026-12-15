@@ -1,4 +1,5 @@
 src/bangs.json
+src/bang-names.json
 src/config.json
 src/version.js
 infra/.terraform/

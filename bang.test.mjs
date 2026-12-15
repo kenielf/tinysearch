@@ -51,5 +51,14 @@ test("find ranks exact trigger, then prefix, then site", () => {
     find("git", b).map(([t]) => t),
     ["github", "gh", "gl"],
   );
-  assert.equal(find("", b, 2).length, 2);
+  assert.equal(find("", b, undefined, 2).length, 2);
+});
+test("find labels and matches bang names", () => {
+  const names = { gi: "Google Images", g: "www.google.com" };
+  const b = { ...bangs, gi: "https://www.google.com/search?q={{{s}}}&udm=2" };
+  assert.deepEqual(find("images", b, names), [
+    ["gi", "Google Images · www.google.com"],
+  ]);
+  assert.deepEqual(find("!g", b, names)[0], ["g", "www.google.com"]);
+  assert.deepEqual(find("gh", b, null), [["gh", "github.com"]]);
 });

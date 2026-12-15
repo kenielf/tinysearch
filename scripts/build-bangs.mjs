@@ -1,11 +1,11 @@
-// Fetches DuckDuckGo's bang list and writes a compact { trigger: urlTemplate } map.
+// NOTE: writes src/bangs.json, src/bang-names.json, src/version.js and src/config.json
 const src = await fetch("https://duckduckgo.com/bang.js").then((r) => {
   if (!r.ok) throw new Error(`bang.js: HTTP ${r.status}`);
   return r.json();
 });
 const out = {};
-const names = {}; // separate file: only the home page's bang finder needs them
-// some templates are DDG-relative ("/?q=..."), so resolve against duckduckgo.com
+const names = {};
+// NOTE: some templates are DDG-relative ("/?q=..."), so resolve against duckduckgo.com
 for (const b of src) {
   out[b.t.toLowerCase()] ??= new URL(
     b.u,
@@ -24,8 +24,7 @@ await fs.writeFile(
 );
 console.log(`bangs.json: ${Object.keys(out).length} bangs`);
 
-// Version = commit day + git commit, so every deploy busts the service worker cache
-// on its own and versions sort by date (e.g. 2026-12-13.0b4e0f9)
+// NOTE: Version = commit day + git commit (e.g. 2026-12-13.0b4e0f9)
 const { execSync } = await import("node:child_process");
 const git = (args) => {
   try {
@@ -41,7 +40,7 @@ await writeFile(
   new URL("../src/version.js", import.meta.url),
   `self.VERSION = ${JSON.stringify(version)};\n`,
 );
-// faroApiKey is optional and enables telemetry
+// NOTE: faroApiKey is optional and enables telemetry
 await writeFile(
   new URL("../src/config.json", import.meta.url),
   JSON.stringify({ version, faroApiKey: process.env.FARO_API_KEY }),

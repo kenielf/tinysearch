@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatTime } from "./src/clock.js";
 
-const d = new Date(2026, 11, 9, 7, 5, 3); // Wed 9 Dec 2026, 07:05:03
-const pm = new Date(2026, 0, 1, 0, 30, 0); // midnight edge
+const d = new Date("2026-12-09T07:05:03");
+const pm = new Date("2026-01-01T00:30:00");
 
 test("24h and 12h", () => {
   assert.equal(formatTime(d, "HH:mm:ss"), "07:05:03");

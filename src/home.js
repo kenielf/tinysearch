@@ -10,7 +10,7 @@ const home = () => {
     line: "Border",
     accent: "Accent",
   };
-  // Catppuccin: base, text, subtext0, surface1, mauve
+  // NOTE: Catppuccin base, text, subtext0, surface1, mauve
   const PRESETS = {
     light: {
       bg: "#ffffff",
@@ -72,7 +72,6 @@ const home = () => {
     } catch {}
   };
 
-  // editing any color switches the theme to Custom
   for (const [k, name] of Object.entries(VARS))
     $("swatches").insertAdjacentHTML(
       "beforeend",
@@ -117,7 +116,7 @@ const home = () => {
     (loaded[file] ??= fetch(file)
       .then((r) => r.json())
       .catch(() => null));
-  // names only label the finder's rows, so the finder works without them
+  // NOTE: names are optional; rows fall back to the host
   const loadFinder = () =>
     Promise.all([load("bangs.json"), load("bang-names.json")]);
   async function render() {
@@ -147,12 +146,13 @@ const home = () => {
     save();
     if (!s.shareSearches) forgetSearches();
   };
-  if (!s.shareSearches) forgetSearches(); // also clears counts from before opt-in covered times
+  // NOTE: also clears counts from before opt-in covered times
+  if (!s.shareSearches) forgetSearches();
 
   // NOTE: Faro events, at most every three hours; searches are kept until a send succeeds
   // shortcut: a redirect in another tab during the send is lost when the list resets;
   // fine for rough usage numbers.
-  const SYNC_GAP = 3e5; // Five minutes
+  const SYNC_GAP = 5 * 60e3;
   async function flush(gap = 108e5) {
     let t = null;
     try {
@@ -198,8 +198,7 @@ const home = () => {
       }),
     }).catch(() => null);
     if (!r?.ok) return;
-    // history of sends, newest first, capped at 1000 searches in total;
-    // older searches fall off and are only counted in `forgotten`
+    // NOTE: sends newest first, 1000 searches max; older ones only count in `forgotten`
     const history = [
       { sent: Date.now(), events: t.events, dropped: t.dropped || 0 },
       ...(t.history ?? []),
@@ -210,7 +209,7 @@ const home = () => {
       const h = history[i];
       if (h.events.length > room) {
         const cut = h.events.length - room;
-        h.events = h.events.slice(cut); // keep the newest of that send
+        h.events = h.events.slice(cut);
         h.dropped += cut;
       }
       room -= h.events.length;
@@ -271,12 +270,11 @@ const home = () => {
     renderShared();
   };
 
-  // the "!word" just before the caret in the search box, if one is being typed
+  // NOTE: the "!word" right before the caret, if one is being typed
   const typedBang = () =>
     $("search")
       .value.slice(0, $("search").selectionStart)
       .match(/(?:^|\s)!(\S*)$/);
-  // swaps the bang being typed for "!t ", or puts "!t " in front of the query
   const pickBang = (t) => {
     const q = $("search"),
       at = q.selectionStart,
@@ -294,16 +292,15 @@ const home = () => {
   const span = (text) =>
     Object.assign(document.createElement("span"), { textContent: text });
   const bangRows = (hits) =>
-    hits.map(([t, host]) => {
+    hits.map(([t, label]) => {
       const b = Object.assign(document.createElement("button"), {
         type: "button",
         onclick: () => pickBang(t),
       });
-      b.append(span("!" + t), " ", span(host));
+      b.append(span("!" + t), " ", span(label));
       return b;
     });
 
-  // bang finder (the ! button)
   const renderBangs = async () => {
     const [known, names] = await loadFinder();
     if (!known)
@@ -313,7 +310,7 @@ const home = () => {
     );
   };
   $("bang-filter").oninput = renderBangs;
-  // braces matter: a handler property returning false cancels the keypress
+  // NOTE: braces matter: a handler property returning false cancels the keypress
   $("bang-filter").onkeydown = (e) => {
     if (e.key === "Enter") $("bang-list").querySelector("button")?.click();
   };
@@ -322,10 +319,10 @@ const home = () => {
     $("bang-filter").focus();
     renderBangs();
   };
-  // suggestions under the search box while a bang is typed: an exact match comes first
   $("search").oninput = async () => {
     const [known, names] = typedBang()?.[1] ? await loadFinder() : [];
-    const q = typedBang()?.[1]; // read again: the box may have changed while the list loaded
+    // NOTE: read again: the box may have changed while the list loaded
+    const q = typedBang()?.[1];
     $("suggest").replaceChildren(
       ...(known && q ? bangRows(find(q, known, names, 8)) : []),
     );
@@ -371,8 +368,7 @@ const home = () => {
     }
   });
 
-  // instead of `autofocus`, which makes Firefox lay out before the CSS arrives
-  // (unstyled flash on a cold load); `load` waits for the stylesheet
+  // NOTE: not `autofocus`, which lays out before the CSS in Firefox; `load` waits for it
   const focus = () => $("search").focus();
   if (document.readyState === "complete") focus();
   else addEventListener("load", focus, { once: true });

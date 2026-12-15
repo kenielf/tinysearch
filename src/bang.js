@@ -6,20 +6,18 @@ export function parse(q, bangs) {
     : null;
 }
 
-// Turns a query into a redirect URL.
 export function resolve(q, bangs, def = "ddg") {
   const fill = (tpl, s) => tpl.replaceAll("{{{s}}}", encodeURIComponent(s));
   const b = parse(q, bangs);
+  // NOTE: a bare bang ("!gh") goes to the site's homepage
   if (b)
-    return b.rest ? fill(bangs[b.bang], b.rest) : new URL(bangs[b.bang]).origin; // bare "!gh" -> site homepage
+    return b.rest ? fill(bangs[b.bang], b.rest) : new URL(bangs[b.bang]).origin;
   return fill(
     bangs[def.replace(/^!/, "").toLowerCase()] ?? bangs.ddg,
     q.trim(),
   );
 }
 
-// Bangs whose trigger, name or site matches q, as [trigger, "Name · host"]:
-// exact trigger first, then prefixes. names ({ trigger: name }) is optional.
 export function find(q, bangs, names, max = 50) {
   q = q.trim().replace(/^!/, "").toLowerCase();
   const rank = (t) => (t === q ? 0 : t.startsWith(q) ? 1 : 2);
@@ -27,7 +25,7 @@ export function find(q, bangs, names, max = 50) {
     .map(([t, u]) => {
       const host = u.split("/")[2];
       const name = names?.[t]?.toLowerCase() ?? "";
-      // some names are just the site's URL or domain
+      // NOTE: some names are just the site's URL or domain
       return [
         t,
         !name || name.includes(host) || host.includes(name)

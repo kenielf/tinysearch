@@ -1,10 +1,10 @@
-# GitHub passes unset variables as "", so treat empty as unset.
+# NOTE: GitHub passes unset variables as "", so treat empty as unset.
 locals {
   domain  = var.domain == "" ? null : var.domain
   zone_id = var.zone_id == "" ? null : var.zone_id
+  ttl     = { AUTO = 1 }
 }
 
-# A Pages project for direct upload: wrangler sends src/ (see `npm run deploy`), Cloudflare builds nothing.
 resource "cloudflare_pages_project" "site" {
   account_id        = var.account_id
   name              = var.project_name
@@ -25,7 +25,7 @@ resource "cloudflare_dns_record" "site" {
   type    = "CNAME"
   content = cloudflare_pages_project.site.subdomain
   proxied = true
-  ttl     = 1 # automatic; required when proxied
+  ttl     = local.ttl.AUTO
 
   lifecycle {
     precondition {

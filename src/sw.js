@@ -1,5 +1,6 @@
+// NOTE: version.js only exists after a build
 try {
-  importScripts("version.js"); // written by the build: the git commit
+  importScripts("version.js");
 } catch {}
 const CACHE = `tinysearch-${self.VERSION ?? "dev"}`;
 const FILES = [
@@ -43,7 +44,8 @@ self.addEventListener("fetch", (e) => {
     return;
   e.respondWith(
     caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(e.request, { ignoreSearch: true }); // "/?q=..." hits the cached "/"
+      // NOTE: "/?q=..." hits the cached "/"
+      const hit = await c.match(e.request, { ignoreSearch: true });
       const refresh = () =>
         fetch(e.request).then(async (r) => {
           if (r.ok) {
@@ -60,7 +62,7 @@ self.addEventListener("fetch", (e) => {
           return r;
         });
       if (!hit) return refresh();
-      // files precached at install carry no stamp, so they count as stale and refresh once
+      // NOTE: files precached at install carry no stamp, so they refresh once
       if (Date.now() - Number(hit.headers.get("sw-fetched")) > MAX_AGE)
         e.waitUntil(refresh().catch(() => {}));
       return hit;

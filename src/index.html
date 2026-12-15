@@ -27,6 +27,25 @@
       </form>
     </main>
 
+    <button
+      id="bangs-btn"
+      class="info-btn"
+      popovertarget="bangs"
+      aria-label="Find a bang"
+    >
+      !
+    </button>
+    <div id="bangs" popover>
+      <input
+        id="bang-filter"
+        placeholder="Find a bang: gh, github, wiki…"
+        aria-label="Find a bang"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <div id="bang-list"></div>
+    </div>
+
     <details>
       <summary aria-label="Settings">⚙</summary>
       <div id="panel">

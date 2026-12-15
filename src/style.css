@@ -188,7 +188,8 @@ label.check input {
 .info-btn:hover {
   color: var(--accent);
 }
-#shared {
+#shared,
+#bangs {
   width: min(20rem, calc(100vw - 32px));
   box-sizing: border-box;
   padding: 1rem;
@@ -215,6 +216,41 @@ label.check input {
   overflow-y: auto;
   white-space: pre-wrap;
 }
+#bangs-btn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  padding: 0.25rem 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+#bangs {
+  inset: 60px auto auto 16px; /* under the ! button, like the settings panel */
+  margin: 0;
+}
+#bang-list {
+  max-height: 50dvh;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+#bang-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+#bang-list button:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+#bang-list span + span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #version {
   display: block;
   margin-top: 1rem;
@@ -223,7 +259,8 @@ label.check input {
   font-size: 0.7rem;
   text-align: right;
 }
-#shared::backdrop {
+#shared::backdrop,
+#bangs::backdrop {
   background: rgb(0 0 0 / 0.15);
 }
 
@@ -258,7 +295,8 @@ label.check input {
     animation: pop 0.2s ease-out;
     transform-origin: top right;
   }
-  #shared:popover-open {
+  #shared:popover-open,
+  #bangs:popover-open {
     animation: pop 0.2s ease-out;
   }
   @keyframes rise {

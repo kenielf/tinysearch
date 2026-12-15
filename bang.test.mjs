@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolve, parse } from "./src/bang.js";
+import { resolve, parse, find } from "./src/bang.js";
 
 const bangs = {
   g: "https://www.google.com/search?q={{{s}}}",
@@ -39,4 +39,17 @@ test("parse only reports known bangs", () => {
     rest: "foo bar",
   });
   assert.equal(parse("!nope x", bangs), null);
+});
+test("find ranks exact trigger, then prefix, then site", () => {
+  const b = {
+    ...bangs,
+    github: "https://github.com/?q={{{s}}}",
+    gl: "https://gitlab.com/?q={{{s}}}",
+  };
+  assert.deepEqual(find("!GH", b), [["gh", "github.com"]]);
+  assert.deepEqual(
+    find("git", b).map(([t]) => t),
+    ["github", "gh", "gl"],
+  );
+  assert.equal(find("", b, 2).length, 2);
 });

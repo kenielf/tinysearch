@@ -1,4 +1,5 @@
 import { formatTime, CLOCK_PRESETS } from "./clock.js";
+import { find } from "./bang.js";
 const home = () => {
   const $ = (id) => document.getElementById(id);
 
@@ -110,15 +111,17 @@ const home = () => {
   fillSwatches();
   matchMedia("(prefers-color-scheme: dark)").onchange = fillSwatches;
 
-  let bangs = null; // NOTE: the 900 KB list is only loaded to check a custom default
+  let bangs = null; // NOTE: the 900 KB list is only loaded when a custom default or the finder needs it
+  const loadBangs = () =>
+    (bangs ??= fetch("bangs.json")
+      .then((r) => r.json())
+      .catch(() => null));
   async function render() {
     const d = s.default || "ddg";
     $("url").textContent =
       `${location.origin}${location.pathname}?q=%s&d=${encodeURIComponent(d)}`;
     if (d === "ddg") return void ($("warn").hidden = true);
-    const known = await (bangs ??= fetch("bangs.json")
-      .then((r) => r.json())
-      .catch(() => null));
+    const known = await loadBangs();
     $("warn").hidden = !known || d in known;
   }
   $("default").value = s.default;
@@ -263,6 +266,39 @@ const home = () => {
     $("sync").disabled = true;
     await flush(SYNC_GAP);
     renderShared();
+  };
+
+  // bang finder: picking a result starts a "!bang " query in the search box
+  const renderBangs = async () => {
+    const known = await loadBangs();
+    if (!known)
+      return void ($("bang-list").textContent = "Couldn't load the bang list.");
+    const span = (text) =>
+      Object.assign(document.createElement("span"), { textContent: text });
+    $("bang-list").replaceChildren(
+      ...find($("bang-filter").value, known).map(([t, host]) => {
+        const b = Object.assign(document.createElement("button"), {
+          type: "button",
+          onclick: () => {
+            $("search").value = `!${t} `;
+            $("bangs").hidePopover();
+            $("search").focus();
+          },
+        });
+        b.append(span("!" + t), " ", span(host));
+        return b;
+      }),
+    );
+  };
+  $("bang-filter").oninput = renderBangs;
+  // braces matter: a handler property returning false cancels the keypress
+  $("bang-filter").onkeydown = (e) => {
+    if (e.key === "Enter") $("bang-list").querySelector("button")?.click();
+  };
+  $("bangs").ontoggle = (e) => {
+    if (e.newState !== "open") return;
+    $("bang-filter").focus();
+    renderBangs();
   };
 
   const tick = () => {

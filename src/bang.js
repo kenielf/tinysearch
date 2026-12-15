@@ -17,3 +17,14 @@ export function resolve(q, bangs, def = "ddg") {
     q.trim(),
   );
 }
+
+// Bangs whose trigger or site matches q, as [trigger, host]: exact trigger first, then prefixes.
+export function find(q, bangs, max = 50) {
+  q = q.trim().replace(/^!/, "").toLowerCase();
+  const rank = (t) => (t === q ? 0 : t.startsWith(q) ? 1 : 2);
+  return Object.entries(bangs)
+    .map(([t, u]) => [t, u.split("/")[2]])
+    .filter(([t, host]) => t.includes(q) || host.includes(q))
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].length - b[0].length)
+    .slice(0, max);
+}

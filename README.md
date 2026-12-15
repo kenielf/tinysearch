@@ -12,7 +12,7 @@ Set your browser's search engine URL to:
 https://your-host/?q=%s&d=ddg
 ```
 
-`d` is your default bang. Click the ⚙ on the home page for more settings.
+`d` is your default bang. Click the ⚙ on the home page for more settings, or the ! to find a bang.
 
 ## Development
 

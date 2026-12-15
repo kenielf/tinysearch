@@ -2,7 +2,9 @@ import { resolve, parse } from "./bang.js";
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }); // version.js must never come from the HTTP cache
 const p = new URLSearchParams(location.search);
-if (p.has("q")) {
+// "!!" opens this home page instead of searching
+if (p.get("q")?.trim() === "!!") location.replace(location.pathname);
+else if (p.has("q")) {
   let s = {};
   try {
     s = JSON.parse(localStorage.getItem("settings")) || {};

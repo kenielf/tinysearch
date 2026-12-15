@@ -253,8 +253,7 @@ const home = () => {
     $("previous").textContent =
       [
         ...(t?.history ?? []).map(
-          (h) =>
-            `Sent ${when(h.sent)}\n${list(h.events, h.dropped)}`,
+          (h) => `Sent ${when(h.sent)}\n${list(h.events, h.dropped)}`,
         ),
         ...(t?.forgotten
           ? [`+ ${t.forgotten} earlier sent searches no longer kept`]

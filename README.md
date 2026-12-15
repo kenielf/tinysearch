@@ -2,6 +2,8 @@
 
 A fast, offline-first `!bang` search redirector that runs in your browser.
 
+![tinysearch in Catppuccin Mocha: typing "!gi cute calico kitties" suggests !gi, Google Images](docs/showcase.png)
+
 `!gh react` searches GitHub, `!w foo` searches Wikipedia, and anything else goes to your default engine. `!!` opens the home page.
 
 ## Usage

@@ -69,10 +69,25 @@ details {
 summary {
   list-style: none;
   cursor: pointer;
-  font-size: 1.4rem;
-  line-height: 1;
   color: var(--muted);
-  padding: 0.25rem;
+}
+/* NOTE: the corner buttons share one box so they mirror each other */
+summary,
+#bangs-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+}
+/* NOTE: drawn as SVG because "!" and "⚙" glyph sizes depend on the font */
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 summary::-webkit-details-marker {
   display: none;
@@ -190,7 +205,6 @@ label.check input {
 }
 #shared,
 #bangs {
-  width: min(20rem, calc(100vw - 32px));
   box-sizing: border-box;
   padding: 1rem;
   background: var(--bg);
@@ -224,14 +238,13 @@ label.check input {
   position: fixed;
   top: 16px;
   left: 16px;
-  padding: 0.25rem 0.5rem;
-  font-size: 1.4rem;
-  font-weight: 700;
 }
-/* NOTE: under the ! button, like the settings panel */
+/* NOTE: under the ! button, same size and offset as the settings panel */
 #bangs {
-  inset: 60px auto auto 16px;
+  inset: calc(16px + 1.5rem + 0.5rem) auto auto 16px;
   margin: 0;
+  width: min(25rem, calc(100vw - 32px));
+  font-size: 1rem;
 }
 #bang-list {
   max-height: 50dvh;

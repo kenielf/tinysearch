@@ -48,7 +48,9 @@
       popovertarget="bangs"
       aria-label="Find a bang"
     >
-      !
+      <svg class="icon" viewBox="2 2 20 20" aria-hidden="true">
+        <path d="M12 2v13.5M12 19v3" stroke-width="2" />
+      </svg>
     </button>
     <div id="bangs" popover>
       <input
@@ -62,7 +64,15 @@
     </div>
 
     <details>
-      <summary aria-label="Settings">⚙</summary>
+      <summary aria-label="Settings">
+        <svg class="icon" viewBox="2 2 20 20" aria-hidden="true">
+          <circle cx="12" cy="12" r="6.5" />
+          <circle cx="12" cy="12" r="1" />
+          <path
+            d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M4.93 4.93l2.47 2.47M16.6 16.6l2.47 2.47M4.93 19.07l2.47-2.47M16.6 7.4l2.47-2.47"
+          />
+        </svg>
+      </summary>
       <div id="panel">
         <small>Saved in this browser and available offline.</small>
         <label for="default"

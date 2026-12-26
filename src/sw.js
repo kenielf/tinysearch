@@ -21,7 +21,9 @@ self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(FILES))
+      .then((c) =>
+        c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))),
+      )
       .then(() => self.skipWaiting()),
   ),
 );
@@ -49,7 +51,7 @@ self.addEventListener("fetch", (e) => {
       const hit = await c.match(e.request, { ignoreSearch: true });
       const refresh = () => {
         const start = performance.now();
-        return fetch(e.request).then(async (r) => {
+        return fetch(e.request, { cache: "no-cache" }).then(async (r) => {
           if (r.ok) {
             const body = await r.clone().blob();
             const headers = new Headers(r.headers);

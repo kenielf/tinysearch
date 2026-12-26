@@ -4,10 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Search</title>
-    <!-- NOTE: the stylesheet must be requested before anything can force a layout -->
-    <link rel="stylesheet" href="style.css" />
+    <!-- NOTE: avoid white flash and unstyled pages during loads -->
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      html {
+        background: var(--bg, Canvas);
+      }
+      html[hidden] {
+        display: block;
+      }
+      html[hidden] body {
+        display: none;
+      }
+    </style>
     <link rel="icon" id="icon" type="image/svg+xml" />
     <script src="init.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+    </script>
     <script type="module" src="redirect.js"></script>
   </head>
   <body>

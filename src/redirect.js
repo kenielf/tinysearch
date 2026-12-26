@@ -28,7 +28,9 @@ else if (p.has("q")) {
     const url = resolve(p.get("q"), bangs, def);
     const ms = { list: loaded - start, resolve: performance.now() - loaded };
     // NOTE: same fallback as resolve(): an unknown default uses ddg
-    const bang = parse(p.get("q"), bangs)?.bang ?? (def in bangs ? def : "ddg");
+    const bang =
+      parse(p.get("q"), bangs)?.bang ??
+      (Object.hasOwn(bangs, def) ? def : "ddg");
     record(bang, ms, r.headers);
     location.replace(url);
   } catch {

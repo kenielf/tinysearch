@@ -20,6 +20,55 @@ test("bang at start, end, any case", () => {
 });
 test("bare bang goes to homepage", () =>
   assert.equal(resolve("!gh", bangs), "https://github.com"));
+test("bare maps bang goes to the maps homepage", () => {
+  const b = {
+    ...bangs,
+    maps: "https://www.google.com/maps?q={{{s}}}",
+    gm: "https://google.com/maps/place/{{{s}}}",
+  };
+  assert.equal(resolve("!maps", b), "https://www.google.com/maps");
+  assert.equal(resolve("!gm", b), "https://google.com/maps");
+  assert.equal(
+    resolve("!maps berlin", b),
+    "https://www.google.com/maps?q=berlin",
+  );
+});
+test("bare bang for a service on a search engine's domain", () => {
+  const home = (x) => resolve("!x", { x });
+  const g = "https://www.google.com";
+  assert.equal(home(`${g}/search?q={{{s}}}&tbs=imgo:1&udm=2`), `${g}/imghp`);
+  assert.equal(home(`${g}/search?tbm=isch&q={{{s}}}`), `${g}/imghp`);
+  assert.equal(home(`${g}/flights/#search;t={{{s}}}`), `${g}/flights`);
+  assert.equal(home(`${g}/search?udm=28&q={{{s}}}`), `${g}/shopping`);
+  assert.equal(
+    home(`${g}/search?tbm=nws&q={{{s}}}`),
+    "https://news.google.com",
+  );
+  assert.equal(home(`${g}/search?q={{{s}}}&udm=14`), g);
+  assert.equal(
+    home("https://www.bing.com/images/search?q={{{s}}}"),
+    "https://www.bing.com/images",
+  );
+  assert.equal(
+    home("https://example.com/news?q={{{s}}}"),
+    "https://example.com",
+  );
+});
+test("bare bang with the query as a subdomain", () =>
+  assert.equal(
+    resolve("!rtfd", { rtfd: "http://{{{s}}}.rtfd.io/" }),
+    "http://rtfd.io",
+  ));
+test("built-in object keys are not bangs", () => {
+  assert.equal(
+    resolve("!constructor x", bangs),
+    "https://duckduckgo.com/?q=!constructor%20x",
+  );
+  assert.equal(
+    resolve("x", bangs, "constructor"),
+    "https://duckduckgo.com/?q=x",
+  );
+});
 test("no / unknown bang uses default", () => {
   assert.equal(
     resolve("a&b", bangs, "g"),

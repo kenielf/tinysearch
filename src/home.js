@@ -27,6 +27,7 @@ const home = () => {
       line: "#333333",
       accent: "#60a5fa",
     },
+    // Source: https://github.com/catppuccin/palette
     latte: {
       bg: "#eff1f5",
       fg: "#4c4f69",
@@ -54,6 +55,113 @@ const home = () => {
       muted: "#a6adc8",
       line: "#45475a",
       accent: "#cba6f7",
+    },
+    // Source: https://github.com/primer/primitives (default bg, fg, muted, border, accent)
+    "github-light": {
+      bg: "#ffffff",
+      fg: "#1f2328",
+      muted: "#59636e",
+      line: "#d1d9e0",
+      accent: "#0969da",
+    },
+    "github-dimmed": {
+      bg: "#212830",
+      fg: "#d1d7e0",
+      muted: "#9198a1",
+      line: "#3d444d",
+      accent: "#478be6",
+    },
+    "github-dark": {
+      bg: "#0d1117",
+      fg: "#f0f6fc",
+      muted: "#9198a1",
+      line: "#3d444d",
+      accent: "#4493f8",
+    },
+    // Source: https://github.com/morhetz/gruvbox (dark0/light0 bg, faded/bright orange)
+    "gruvbox-light": {
+      bg: "#fbf1c7",
+      fg: "#3c3836",
+      muted: "#665c54",
+      line: "#d5c4a1",
+      accent: "#af3a03",
+    },
+    "gruvbox-dark": {
+      bg: "#282828",
+      fg: "#ebdbb2",
+      muted: "#a89984",
+      line: "#504945",
+      accent: "#fe8019",
+    },
+    // Source: https://github.com/rose-pine/palette (base, text, subtle, highlight med, iris)
+    // NOTE: muted is darkened from the official subtle color for contrast
+    "rose-pine-dawn": {
+      bg: "#faf4ed",
+      fg: "#464261",
+      muted: "#716d89",
+      line: "#dfdad9",
+      accent: "#907aa9",
+    },
+    "rose-pine-moon": {
+      bg: "#232136",
+      fg: "#e0def4",
+      muted: "#908caa",
+      line: "#44415a",
+      accent: "#c4a7e7",
+    },
+    "rose-pine": {
+      bg: "#191724",
+      fg: "#e0def4",
+      muted: "#908caa",
+      line: "#403d52",
+      accent: "#c4a7e7",
+    },
+    // Source: https://github.com/folke/tokyonight.nvim (bg, fg, fg_dark, fg_gutter, blue)
+    // NOTE: muted is darkened from the official fg_dark color for contrast
+    "tokyo-night-day": {
+      bg: "#e1e2e7",
+      fg: "#3760bf",
+      muted: "#536297",
+      line: "#a8aecb",
+      accent: "#2e7de9",
+    },
+    "tokyo-night-storm": {
+      bg: "#24283b",
+      fg: "#c0caf5",
+      muted: "#a9b1d6",
+      line: "#3b4261",
+      accent: "#7aa2f7",
+    },
+    "tokyo-night-moon": {
+      bg: "#222436",
+      fg: "#c8d3f5",
+      muted: "#828bb8",
+      line: "#3b4261",
+      accent: "#82aaff",
+    },
+    "tokyo-night": {
+      bg: "#1a1b26",
+      fg: "#c0caf5",
+      muted: "#a9b1d6",
+      line: "#3b4261",
+      accent: "#7aa2f7",
+    },
+    // Source: https://github.com/dracula/dracula-theme (background, foreground, comment, selection, purple)
+    // NOTE: muted is lightened from Dracula's comment color, which is too dim for text
+    dracula: {
+      bg: "#282a36",
+      fg: "#f8f8f2",
+      muted: "#a4add0",
+      line: "#44475a",
+      accent: "#bd93f9",
+    },
+    // Source: https://github.com/nordtheme/nord (nord0, nord6, nord9, nord3, nord8)
+    nord: {
+      bg: "#2e3440",
+      fg: "#eceff4",
+      muted: "#81a1c1",
+      line: "#4c566a",
+      accent: "#88c0d0",
     },
   };
 

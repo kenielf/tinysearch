@@ -108,7 +108,7 @@
         <div class="row">
           <label class="check"
             ><input type="checkbox" id="telemetry" /> Share which bangs I
-            use</label
+            use, and timings</label
           >
           <button
             class="info-btn"
@@ -119,8 +119,8 @@
           </button>
         </div>
         <small
-          >Which bangs you use and when, sent at most every three hours. Never
-          what you search for.</small
+          >Which bangs you use and when, and how fast the page is, sent at most
+          every three hours. Never what you search for.</small
         >
         <div id="shared" popover>
           <strong>What is shared</strong>
@@ -136,8 +136,20 @@
             </li>
             <li>the exact time of each search</li>
             <li>
-              if more than 1000 searches pile up between sends, only how many
-              older ones were left out
+              how long each search took to load the bang list, pick the site
+              and redirect
+            </li>
+            <li>
+              when this page was opened, and how long it took to get ready and
+              appear
+            </li>
+            <li>
+              when the offline bang list was refreshed, how long that took and
+              how long since the refresh before
+            </li>
+            <li>
+              if more than 1000 entries pile up between sends, only how many
+              older searches were left out
             </li>
             <li>the app's name and version</li>
           </ul>

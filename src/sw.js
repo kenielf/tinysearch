@@ -12,6 +12,7 @@ const FILES = [
   "home.js",
   "bang.js",
   "clock.js",
+  "telemetry.js",
   "bangs.json",
   "bang-names.json",
 ];
@@ -46,14 +47,17 @@ self.addEventListener("fetch", (e) => {
     caches.open(CACHE).then(async (c) => {
       // NOTE: "/?q=..." hits the cached "/"
       const hit = await c.match(e.request, { ignoreSearch: true });
-      const refresh = () =>
-        fetch(e.request).then(async (r) => {
+      const refresh = () => {
+        const start = performance.now();
+        return fetch(e.request).then(async (r) => {
           if (r.ok) {
+            const body = await r.clone().blob();
             const headers = new Headers(r.headers);
             headers.set("sw-fetched", Date.now());
+            headers.set("sw-took", performance.now() - start);
             await c.put(
               new URL(e.request.url).pathname,
-              new Response(await r.clone().blob(), {
+              new Response(body, {
                 status: r.status,
                 headers,
               }),
@@ -61,6 +65,7 @@ self.addEventListener("fetch", (e) => {
           }
           return r;
         });
+      };
       if (!hit) return refresh();
       // NOTE: files precached at install carry no stamp, so they refresh once
       if (Date.now() - Number(hit.headers.get("sw-fetched")) > MAX_AGE)

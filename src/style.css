@@ -200,6 +200,10 @@ label.check input {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
   font-size: 0.9rem;
 }
+#shared {
+  width: min(44rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
 #shared ul {
   padding-left: 1.2rem;
   margin: 0.5rem 0;

@@ -1,5 +1,6 @@
 import { formatTime, CLOCK_PRESETS } from "./clock.js";
 import { find, parse, typedBang, withBang } from "./bang.js";
+import { add, describe, payload, read, trim, update } from "./telemetry.js";
 const home = () => {
   const $ = (id) => document.getElementById(id);
 
@@ -150,14 +151,9 @@ const home = () => {
   if (!s.shareSearches) forgetSearches();
 
   // NOTE: Faro events, at most every three hours; searches are kept until a send succeeds
-  // shortcut: a redirect in another tab during the send is lost when the list resets;
-  // fine for rough usage numbers.
   const SYNC_GAP = 5 * 60e3;
   async function flush(gap = 108e5) {
-    let t = null;
-    try {
-      t = JSON.parse(localStorage.getItem("telemetry"));
-    } catch {}
+    const t = read();
     if (
       !s.shareSearches ||
       !t ||
@@ -175,30 +171,14 @@ const home = () => {
         "Content-Type": "application/json",
         "X-API-Key": faroApiKey,
       },
-      body: JSON.stringify({
-        meta: { app: { name: "tinysearch", version } },
-        events: [
-          ...t.events.map(({ bang, at }) => ({
-            name: "redirect",
-            domain: "tinysearch",
-            timestamp: at,
-            attributes: { bang, searchTime: at },
-          })),
-          ...(t.dropped
-            ? [
-                {
-                  name: "redirects_dropped",
-                  domain: "tinysearch",
-                  timestamp: new Date().toISOString(),
-                  attributes: { count: String(t.dropped) },
-                },
-              ]
-            : []),
-        ],
-      }),
+      body: JSON.stringify(payload(t, version)),
     }).catch(() => null);
     if (!r?.ok) return;
-    // NOTE: sends newest first, 1000 searches max; older ones only count in `forgotten`
+    // NOTE: gone if sharing was turned off during the send
+    const now = read();
+    if (!now) return;
+    const sent = new Set(t.events.map((e) => e.at));
+    // NOTE: sends newest first, 1000 entries max; older ones only count in `forgotten`
     const history = [
       { sent: Date.now(), events: t.events, dropped: t.dropped || 0 },
       ...(t.history ?? []),
@@ -208,9 +188,9 @@ const home = () => {
     for (let i = 0; i < history.length; i++) {
       const h = history[i];
       if (h.events.length > room) {
-        const cut = h.events.length - room;
-        h.events = h.events.slice(cut);
-        h.dropped += cut;
+        const kept = trim(h.events, room);
+        h.events = kept.events;
+        h.dropped += kept.dropped;
       }
       room -= h.events.length;
       if (!h.events.length && i > 0) {
@@ -221,7 +201,13 @@ const home = () => {
     try {
       localStorage.setItem(
         "telemetry",
-        JSON.stringify({ sent: Date.now(), events: [], history, forgotten }),
+        JSON.stringify({
+          sent: Date.now(),
+          events: now.events.filter((e) => !sent.has(e.at)),
+          refreshed: now.refreshed,
+          history,
+          forgotten,
+        }),
       );
     } catch {}
   }
@@ -234,15 +220,12 @@ const home = () => {
     );
 
   const renderShared = () => {
-    let t = null;
-    try {
-      t = JSON.parse(localStorage.getItem("telemetry"));
-    } catch {}
+    const t = read();
     const when = (t) => formatTime(new Date(t), "YYYY-MM-DDTHH:mm:ss");
     const list = (events, dropped) =>
       [
         ...(events ?? [])
-          .map(({ bang, at }) => `${when(at)}  ${bang}`)
+          .map((e) => `${when(e.at)}  ${describe(e)}`)
           .reverse(),
         ...(dropped ? [`+ ${dropped} older searches (count only)`] : []),
       ].join("\n");
@@ -367,6 +350,24 @@ const home = () => {
   const focus = () => $("search").focus();
   if (document.readyState === "complete") focus();
   else addEventListener("load", focus, { once: true });
+
+  // NOTE: a page opened in a background tab only paints once it is looked at
+  if (
+    s.shareSearches &&
+    !new URLSearchParams(location.search).has("q") &&
+    document.visibilityState === "visible"
+  ) {
+    const ready = performance.now();
+    new PerformanceObserver((list, observer) => {
+      const paint = list.getEntriesByName("first-contentful-paint")[0];
+      if (!paint) return;
+      observer.disconnect();
+      if (s.shareSearches)
+        update((t) =>
+          add(t, { type: "render", ms: { ready, paint: paint.startTime } }),
+        );
+    }).observe({ type: "paint", buffered: true });
+  }
 };
 if (!document.documentElement.hidden) home();
 else addEventListener("tinysearch:home", home, { once: true });

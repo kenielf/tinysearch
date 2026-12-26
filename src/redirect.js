@@ -1,4 +1,5 @@
 import { resolve, parse } from "./bang.js";
+import { add, addRefresh, update } from "./telemetry.js";
 // NOTE: version.js must never come from the HTTP cache
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
@@ -9,30 +10,27 @@ else if (p.has("q")) {
   try {
     s = JSON.parse(localStorage.getItem("settings")) || {};
   } catch {}
-  const record = (key) => {
+  const record = (bang, ms, headers) => {
     if (!s.shareSearches) return;
-    try {
-      const t = {
-        events: [],
-        ...JSON.parse(localStorage.getItem("telemetry")),
-      };
-      t.events.push({ bang: key, at: new Date().toISOString() });
-      const over = t.events.length - 1000;
-      if (over > 0) {
-        t.dropped = (t.dropped || 0) + over;
-        t.events = t.events.slice(over);
-      }
-      localStorage.setItem("telemetry", JSON.stringify(t));
-    } catch {}
+    update((t) => {
+      if (headers) addRefresh(t, headers);
+      add(t, { bang, ms: { ...ms, total: performance.now() } });
+    });
   };
   try {
-    const bangs = await fetch("bangs.json").then((r) => r.json());
+    const start = performance.now();
+    const r = await fetch("bangs.json");
+    const bangs = await r.json();
+    const loaded = performance.now();
     const def = (p.get("d") || s.default || "ddg")
       .replace(/^!/, "")
       .toLowerCase();
+    const url = resolve(p.get("q"), bangs, def);
+    const ms = { list: loaded - start, resolve: performance.now() - loaded };
     // NOTE: same fallback as resolve(): an unknown default uses ddg
-    record(parse(p.get("q"), bangs)?.bang ?? (def in bangs ? def : "ddg"));
-    location.replace(resolve(p.get("q"), bangs, def));
+    const bang = parse(p.get("q"), bangs)?.bang ?? (def in bangs ? def : "ddg");
+    record(bang, ms, r.headers);
+    location.replace(url);
   } catch {
     record("(error)");
     document.documentElement.hidden = false;

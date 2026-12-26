@@ -26,7 +26,10 @@ npm test
 
 ## Deployment
 
-Pushing to `main` deploys to Cloudflare Pages through GitHub Actions.
+Pushing to `main` deploys to Cloudflare Pages through GitHub Actions. Infrastructure (`infra/`) and
+the site (`src/`, `scripts/`, `package.json`) only deploy when their files changed since the last
+successful run. To deploy everything, for example after changing a variable or secret, run the
+workflow manually.
 
 First, create an R2 bucket for the OpenTofu state and a GitHub environment named `production`
 (limited to the `main` branch), then set:

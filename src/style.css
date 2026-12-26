@@ -291,13 +291,34 @@ main form {
 #suggest:empty {
   display: none;
 }
-#version {
-  opacity: 0.6;
-  font-family: ui-monospace, monospace;
+/* NOTE: one font, size and line height, so the icon, text and button share a center line */
+#build {
+  flex-wrap: wrap;
+  gap: 0.5rem;
   font-size: 0.7rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+#build a {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  opacity: 0.6;
+  text-decoration: none;
+}
+#build a:hover,
+#build a:focus-visible {
+  color: var(--accent);
+  opacity: 1;
+}
+#build svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
 }
 #update {
-  font-size: 0.8rem;
+  padding: 0.3rem 0.5rem;
 }
 #shared::backdrop,
 #bangs::backdrop {

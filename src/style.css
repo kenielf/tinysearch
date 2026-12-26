@@ -88,7 +88,7 @@ details[open] summary {
   position: absolute;
   right: 0;
   margin-top: 0.5rem;
-  width: min(22rem, calc(100vw - 32px));
+  width: min(25rem, calc(100vw - 32px));
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
   box-sizing: border-box;
@@ -279,12 +279,12 @@ main form {
   display: none;
 }
 #version {
-  display: block;
-  margin-top: 1rem;
   opacity: 0.6;
   font-family: ui-monospace, monospace;
   font-size: 0.7rem;
-  text-align: right;
+}
+#update {
+  font-size: 0.8rem;
 }
 #shared::backdrop,
 #bangs::backdrop {

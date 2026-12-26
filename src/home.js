@@ -316,8 +316,12 @@ const home = () => {
   // NOTE: also clears counts from before opt-in covered times
   if (!s.shareSearches) forgetSearches();
 
+  // NOTE: shared by every button that goes to the network ("Send now", "Check for updates")
+  const MANUAL_GAP = 5 * 60e3;
+  const minutesLeft = (last) =>
+    Math.ceil((MANUAL_GAP - Date.now() + (last || 0)) / 6e4);
+
   // NOTE: Faro events, at most every three hours; searches are kept until a send succeeds
-  const SYNC_GAP = 5 * 60e3;
   async function flush(gap = 108e5) {
     const t = read();
     if (
@@ -385,6 +389,61 @@ const home = () => {
       ({ version }) => ($("version").textContent = `build ${version ?? "dev"}`),
     );
 
+  const sw = navigator.serviceWorker;
+  let checking = false;
+  let updated = false;
+  const renderUpdate = () => {
+    if (checking) return;
+    const wait = updated ? 0 : minutesLeft(s.updateChecked);
+    $("update").disabled = wait > 0;
+    $("update").textContent = updated
+      ? "Reload to update"
+      : wait > 0
+        ? `Check for updates (in ${wait} min)`
+        : "Check for updates";
+  };
+  const checkForUpdates = async () => {
+    const reg = await sw.getRegistration();
+    await reg.update();
+    const worker = reg.installing ?? reg.waiting;
+    if (!worker) return;
+    await new Promise((resolve, reject) => {
+      const settle = () => {
+        if (worker.state === "activated") resolve();
+        if (worker.state === "redundant") reject(new Error("install failed"));
+      };
+      worker.addEventListener("statechange", settle);
+      settle();
+    });
+    updated = true;
+  };
+  $("update").hidden = !sw;
+  // NOTE: updates also install in the background; the first install isn't one
+  if (sw?.controller)
+    sw.addEventListener("controllerchange", () => {
+      updated = true;
+      renderUpdate();
+    });
+  $("update").onclick = async () => {
+    if (updated) return location.reload();
+    checking = true;
+    $("update").disabled = true;
+    $("update").textContent = "Checking…";
+    let failed = false;
+    try {
+      await checkForUpdates();
+      s.updateChecked = Date.now();
+      save();
+    } catch {
+      failed = true;
+    }
+    checking = false;
+    renderUpdate();
+    if (!updated)
+      $("update").textContent = failed ? "Couldn't check, retry" : "Up to date";
+  };
+  renderUpdate();
+
   const renderShared = () => {
     const t = read();
     const when = (t) => formatTime(new Date(t), "YYYY-MM-DDTHH:mm:ss");
@@ -408,14 +467,14 @@ const home = () => {
           : []),
       ].join("\n\n") || "Nothing recorded.";
     // shortcut: the wait doesn't count down while open; reopening refreshes it
-    const wait = Math.ceil((SYNC_GAP - Date.now() + (t?.sent || 0)) / 6e4);
+    const wait = minutesLeft(t?.sent);
     $("sync").disabled = !s.shareSearches || !t?.events?.length || wait > 0;
     $("sync").textContent = wait > 0 ? `Send now (in ${wait} min)` : "Send now";
   };
   $("shared").ontoggle = (e) => e.newState === "open" && renderShared();
   $("sync").onclick = async () => {
     $("sync").disabled = true;
-    await flush(SYNC_GAP);
+    await flush(MANUAL_GAP);
     renderShared();
   };
 
@@ -496,6 +555,7 @@ const home = () => {
   tick();
   setInterval(tick, 1000);
   const cog = document.querySelector("details");
+  cog.ontoggle = () => cog.open && renderUpdate();
   document.addEventListener("click", (e) => {
     if (!cog.contains(e.target)) cog.open = false;
   });

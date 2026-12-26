@@ -56,6 +56,22 @@ const home = () => {
       line: "#45475a",
       accent: "#cba6f7",
     },
+    // Source: https://github.com/sainnhe/everforest (medium: bg0, fg, grey2, bg4, green)
+    // NOTE: muted and accent are darkened from the official grey2 and green for contrast
+    "everforest-light": {
+      bg: "#fdf6e3",
+      fg: "#5c6a72",
+      muted: "#687467",
+      line: "#e0dcc7",
+      accent: "#859701",
+    },
+    "everforest-dark": {
+      bg: "#2d353b",
+      fg: "#d3c6aa",
+      muted: "#9da9a0",
+      line: "#4f585e",
+      accent: "#a7c080",
+    },
     // Source: https://github.com/primer/primitives (default bg, fg, muted, border, accent)
     "github-light": {
       bg: "#ffffff",
@@ -92,6 +108,31 @@ const home = () => {
       muted: "#a89984",
       line: "#504945",
       accent: "#fe8019",
+    },
+    // Source: https://github.com/rebelot/kanagawa.nvim (lotus: lotusWhite3, lotusInk1, lotusGray2, lotusWhite0, lotusBlue4;
+    // wave: sumiInk3, fujiWhite, springViolet1, sumiInk6, crystalBlue;
+    // dragon: dragonBlack3, dragonWhite, dragonGray2, dragonBlack5, dragonBlue2)
+    // NOTE: muted is darkened from the official lotusGray2 color for contrast
+    "kanagawa-lotus": {
+      bg: "#f2ecbc",
+      fg: "#545464",
+      muted: "#6c6a5d",
+      line: "#d5cea3",
+      accent: "#4d699b",
+    },
+    "kanagawa-wave": {
+      bg: "#1f1f28",
+      fg: "#dcd7ba",
+      muted: "#938aa9",
+      line: "#54546d",
+      accent: "#7e9cd8",
+    },
+    "kanagawa-dragon": {
+      bg: "#181616",
+      fg: "#c5c9c5",
+      muted: "#9e9b93",
+      line: "#393836",
+      accent: "#8ba4b0",
     },
     // Source: https://github.com/rose-pine/palette (base, text, subtle, highlight med, iris)
     // NOTE: muted is darkened from the official subtle color for contrast
@@ -155,6 +196,14 @@ const home = () => {
       line: "#44475a",
       accent: "#bd93f9",
     },
+    // Source: https://github.com/microsoft/vscode/tree/main/extensions/theme-monokai (background, foreground, line number, panel border, keyword)
+    monokai: {
+      bg: "#272822",
+      fg: "#f8f8f2",
+      muted: "#90908a",
+      line: "#414339",
+      accent: "#f92672",
+    },
     // Source: https://github.com/nordtheme/nord (nord0, nord6, nord9, nord3, nord8)
     nord: {
       bg: "#2e3440",
@@ -162,6 +211,15 @@ const home = () => {
       muted: "#81a1c1",
       line: "#4c566a",
       accent: "#88c0d0",
+    },
+    // Source: https://github.com/atom/atom/tree/master/packages/one-dark-syntax (syntax-bg, mono-1, mono-2, selection, hue-2)
+    // NOTE: muted is lightened from the official mono-2 color for contrast
+    "one-dark": {
+      bg: "#282c34",
+      fg: "#abb2bf",
+      muted: "#8d94a0",
+      line: "#3e4451",
+      accent: "#61afef",
     },
   };
 
